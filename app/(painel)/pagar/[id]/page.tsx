@@ -7,6 +7,7 @@ import { competenciaFechada } from "@/lib/fechamento";
 import { Cabecalho } from "@/components/financeiro/pagina";
 import { DetalheTitulo } from "@/components/financeiro/detalhe-titulo";
 import { ClassificacaoDoTitulo } from "@/components/financeiro/classificacao-titulo";
+import { BoletoDoTitulo } from "@/components/financeiro/boleto-titulo";
 import { classificar } from "@/lib/classificacao";
 import { Button } from "@/components/ui/button";
 
@@ -44,10 +45,18 @@ export default async function TituloPagarPage({ params }: { params: { id: string
         contas={opcoes.contas}
         hoje={paraInputDate(hojeUTC())}
         podeEscrever={podeLancar(sessao.papel) && !fechado}
+        boleto={
+          <BoletoDoTitulo
+            id={titulo.id}
+            url={titulo.boletoUrl}
+            linha={titulo.boletoLinha}
+            podeEditar={podeLancar(sessao.papel) && !titulo.canceladoEm}
+          />
+        }
       />
       <div className="mt-6">
         <ClassificacaoDoTitulo
-          id={titulo.id}
+            id={titulo.id}
           direcao={titulo.direcao}
           escolhido={{
             atividade: titulo.atividade,

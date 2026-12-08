@@ -26,6 +26,7 @@ import {
 } from "@/lib/validacao";
 import { aviso, ehRedirect, falha, type Estado } from "@/lib/acoes/comum";
 import { registrarToken } from "@/lib/idempotencia";
+import { lerLinhaDigitavel, lerLinkBoleto } from "@/lib/boleto";
 
 const vazioParaNulo = (v: FormDataEntryValue | null) => {
   const s = String(v ?? "").trim();
@@ -84,6 +85,12 @@ export async function lancarTitulo(_estado: Estado, dados: FormData): Promise<Es
       naoOperacional: dados.get("naoOperacional") === "sim",
     });
 
+    // Boleto só em conta de uma parcela: cada parcela tem o seu, anexado nela.
+    const link = lerLinkBoleto(d.parcelas > 1 ? "" : String(dados.get("boletoUrl") ?? ""));
+    if (!link.ok) aviso(link.erro);
+    const linha = lerLinhaDigitavel(d.parcelas > 1 ? "" : String(dados.get("boletoLinha") ?? ""));
+    if (!linha.ok) aviso(linha.erro);
+
     await exigirMesAberto(d.competencia);
     if (d.parcelas > 1) {
       await exigirMesAberto(somarMeses(d.competencia, d.parcelas - 1));
@@ -113,6 +120,8 @@ export async function lancarTitulo(_estado: Estado, dados: FormData): Promise<Es
           grupo: d.direcao === Direcao.PAGAR ? (d.grupo ?? null) : null,
           unidadeId: d.unidadeId ?? null,
           naoOperacional: d.direcao === Direcao.RECEBER && d.naoOperacional,
+          boletoUrl: link.ok ? link.valor : null,
+          boletoLinha: linha.ok ? linha.valor : null,
           origem: Origem.MANUAL,
           criadoPorId: sessao.id,
         })),
@@ -421,6 +430,38 @@ export async function classificarTitulo(_estado: Estado, dados: FormData): Promi
     revalidatePath("/relatorios", "layout");
     revalidatePath("/");
     return { erro: null, ok: "Classificação salva. Os relatórios já usam a nova." };
+  } catch (e) {
+    if (ehRedirect(e)) throw e;
+    return falha(e);
+  }
+}
+
+/**
+ * Guarda onde está o boleto (link do Drive) e a linha digitável. Vale até em
+ * mês fechado, como a classificação: não mexe em dinheiro.
+ */
+export async function salvarBoleto(_estado: Estado, dados: FormData): Promise<Estado> {
+  try {
+    await exigir(PAPEIS_FINANCEIRO);
+    const id = String(dados.get("id") ?? "");
+    const titulo = await db.titulo.findUnique({ where: { id } });
+    if (!titulo) aviso("Título não encontrado.");
+
+    const link = lerLinkBoleto(String(dados.get("boletoUrl") ?? ""));
+    if (!link.ok) aviso(link.erro);
+    const linha = lerLinhaDigitavel(String(dados.get("boletoLinha") ?? ""));
+    if (!linha.ok) aviso(linha.erro);
+
+    await db.titulo.update({
+      where: { id: titulo.id },
+      data: { boletoUrl: link.ok ? link.valor : null, boletoLinha: linha.ok ? linha.valor : null },
+    });
+
+    const destino = titulo.direcao === Direcao.PAGAR ? "/pagar" : "/receber";
+    revalidatePath(`${destino}/${titulo.id}`);
+    revalidatePath(destino);
+    const vazio = !(link.ok && link.valor) && !(linha.ok && linha.valor);
+    return { erro: null, ok: vazio ? "Boleto removido da conta." : "Boleto guardado na conta." };
   } catch (e) {
     if (ehRedirect(e)) throw e;
     return falha(e);

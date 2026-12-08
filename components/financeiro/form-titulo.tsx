@@ -246,6 +246,26 @@ export function FormTitulo({
             </div>
           ) : null}
 
+          {parcelas > 1 ? (
+            <p className="text-sm text-muted-foreground">
+              Em conta parcelada, o boleto de cada parcela entra depois, na própria parcela.
+            </p>
+          ) : (
+            <Grade colunas={2}>
+              <Campo
+                rotulo="Link do boleto"
+                htmlFor="boletoUrl"
+                opcional
+                dica="O PDF fica no Drive: cole o link de compartilhamento."
+              >
+                <Input id="boletoUrl" name="boletoUrl" type="url" inputMode="url" placeholder="https://drive.google.com/…" />
+              </Campo>
+              <Campo rotulo="Linha digitável" htmlFor="boletoLinha" opcional dica="Pode colar com pontos e espaços.">
+                <Input id="boletoLinha" name="boletoLinha" inputMode="numeric" className="num" autoComplete="off" />
+              </Campo>
+            </Grade>
+          )}
+
           <Campo rotulo="Observações" htmlFor="observacoes" opcional>
             <Textarea id="observacoes" name="observacoes" maxLength={2000} />
           </Campo>
