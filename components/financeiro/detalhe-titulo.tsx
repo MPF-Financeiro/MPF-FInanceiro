@@ -30,11 +30,14 @@ export function DetalheTitulo({
   contas,
   hoje,
   podeEscrever,
+  boleto,
 }: {
   titulo: TituloDetalhado;
   contas: Array<{ id: string; nome: string }>;
   hoje: string;
   podeEscrever: boolean;
+  /** Cartão do boleto, logo abaixo do resumo: é o que se olha na hora de pagar. */
+  boleto?: React.ReactNode;
 }) {
   const [estadoBaixa, acaoBaixa] = useFormState(darBaixa, ESTADO_VAZIO);
   const [estadoEstorno, acaoEstorno] = useFormState(estornarBaixa, ESTADO_VAZIO);
@@ -102,6 +105,8 @@ export function DetalheTitulo({
 
         <Cascata titulo="A conta aberta" linhas={linhas} className="self-start" />
       </div>
+
+      {boleto}
 
       <Card>
         <CardHeader>

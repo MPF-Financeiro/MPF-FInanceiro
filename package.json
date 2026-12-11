@@ -15,7 +15,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:usuario": "tsx prisma/criar-usuario.ts",
     "db:seed:producao": "tsx prisma/seed-producao.ts",
-    "test:e2e": "node e2e/navegacao.cjs && node e2e/fluxo.cjs && node e2e/fechar.cjs && node e2e/papeis.cjs && node e2e/duplicidade.cjs && node e2e/relatorios.cjs && tsx e2e/idempotencia.ts"
+    "test:e2e": "node e2e/navegacao.cjs && node e2e/fluxo.cjs && node e2e/fechar.cjs && node e2e/papeis.cjs && node e2e/duplicidade.cjs && node e2e/relatorios.cjs && node e2e/boleto.cjs && tsx e2e/idempotencia.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

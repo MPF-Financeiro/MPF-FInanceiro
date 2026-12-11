@@ -258,6 +258,10 @@ model Titulo {
   forma       FormaPagamento?
   observacoes String?
   comprovante String?
+  /// Boleto guardado fora (Google Drive): o link do PDF e a linha digitável,
+  /// só números. O arquivo nunca entra no banco.
+  boletoUrl   String?
+  boletoLinha String?
 
   cliente      Cliente?    @relation(fields: [clienteId], references: [id])
   clienteId    String?

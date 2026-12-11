@@ -168,9 +168,23 @@ export function ListaTitulos({
                     />
                   </Td>
                   <Td>
-                    <AcaoDaLinha href={`${base}/${t.id}`} oQue={t.descricao}>
-                      Abrir
-                    </AcaoDaLinha>
+                    <div className="flex flex-col items-start gap-1">
+                      <AcaoDaLinha href={`${base}/${t.id}`} oQue={t.descricao}>
+                        Abrir
+                      </AcaoDaLinha>
+                      {/* Conta em aberto com boleto no Drive: o PDF a um clique da lista. */}
+                      {t.boletoUrl && t.pendente > 0 ? (
+                        <a
+                          href={t.boletoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Abrir o boleto de ${t.descricao} no Drive`}
+                          className="text-[13px] text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+                        >
+                          Boleto
+                        </a>
+                      ) : null}
+                    </div>
                   </Td>
                 </tr>
               ))}

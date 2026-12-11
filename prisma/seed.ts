@@ -158,7 +158,8 @@ async function main() {
   const pagaveis = [
     { f: fornecedores[0], descricao: "Aluguel da sala", valor: reais(2400), vence: d(ANO, MES, 5), pago: true },
     { f: fornecedores[1], descricao: "Creative Cloud, 3 licenças", valor: reais(389.7), vence: d(ANO, MES, 8), pago: true },
-    { f: fornecedores[2], descricao: "DAS do MEI e encargos", valor: reais(1870.4), vence: d(ANO, MES, 20), pago: false },
+    // Boleto fictício: o link não aponta para arquivo nenhum, é só para a tela.
+    { f: fornecedores[2], descricao: "DAS do MEI e encargos", valor: reais(1870.4), vence: d(ANO, MES, 20), pago: false, boletoUrl: "https://drive.google.com/file/d/exemplo-boleto-das/view", boletoLinha: "858900000188704003282024112012345678901234567890" },
     { f: fornecedores[3], descricao: "Folha líquida, 8 colaboradores", valor: reais(21480), vence: d(ANO, MES, 5), pago: true, origem: Origem.FOLHA, origemId: `folha-${ANO}-${MES}` },
     { f: fornecedores[4], descricao: "Empréstimo a acertar, reembolso", valor: reais(1500), vence: d(ANO, MES, 25), pago: false, origem: Origem.ACERTO, origemId: "acerto-001" },
   ];
@@ -177,6 +178,8 @@ async function main() {
         fornecedorId: p.f.id,
         origem: p.origem ?? Origem.MANUAL,
         origemId: p.origemId ?? null,
+        boletoUrl: p.boletoUrl ?? null,
+        boletoLinha: p.boletoLinha ?? null,
       },
     });
     if (p.pago) {
